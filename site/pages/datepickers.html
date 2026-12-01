@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Date pickers practice</title>
+  <style>
+    /* :not([hidden]) - a display rule on #calendar alone would beat the
+       hidden attribute and the calendar would never close. */
+    #calendar:not([hidden]) { border: 1px solid #999; padding: 6px; display: inline-block; }
+    #calendar table { border-collapse: collapse; }
+    #calendar td button { width: 2.2em; }
+    #calendar td button[aria-pressed=true] { background: #dde; }
+    .error { color: #b00; }
+  </style>
+</head>
+<body>
+<!--FLASH-->
+<!-- Lesson 05. Three kinds of date picker: the browser's own, a plain text
+     field with a format, and a calendar built from buttons that opens on
+     today's month. Every choice is written into #log. -->
+<h1>Date pickers practice</h1>
+
+<section>
+  <h2>Native date input</h2>
+  <!-- type="date": the browser draws the picker, and the value is always
+       yyyy-mm-dd whatever the display format of the machine. -->
+  <label for="departure">Departure</label>
+  <input id="departure" type="date" min="2026-01-01" max="2027-12-31">
+</section>
+
+<section>
+  <h2>Text date</h2>
+  <label for="birth">Birth date</label>
+  <input id="birth" type="text" placeholder="dd.mm.yyyy" autocomplete="off">
+  <p id="birth-error" class="error" role="alert" hidden>Use the format dd.mm.yyyy</p>
+</section>
+
+<section>
+  <h2>Calendar</h2>
+  <!-- Not an input you can type into: readonly, filled by the calendar. -->
+  <label for="return">Return date</label>
+  <input id="return" type="text" readonly>
+  <button type="button" id="open-calendar" aria-haspopup="dialog" aria-expanded="false">Choose return date</button>
+
+  <div id="calendar" role="dialog" aria-label="Choose a date" hidden>
+    <button type="button" id="prev-month" aria-label="Previous month">&lt;</button>
+    <span id="month" aria-live="polite"></span>
+    <button type="button" id="next-month" aria-label="Next month">&gt;</button>
+    <table role="grid">
+      <thead><tr><th>Mo</th><th>Tu</th><th>We</th><th>Th</th><th>Fr</th><th>Sa</th><th>Su</th></tr></thead>
+      <tbody></tbody>
+    </table>
+  </div>
+</section>
+
+<p id="log" aria-live="polite"></p>
+
+<script>
+  var log = document.getElementById('log');
+  function say(text) { log.textContent = text; }
+  function pad(n) { return String(n).padStart(2, '0'); }
+  function iso(d) { return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); }
+
+  // --- native ----------------------------------------------------------
+  document.getElementById('departure').addEventListener('change', function (e) {
+    say('departure: ' + e.target.value);
+  });
+
+  // --- text ------------------------------------------------------------
+  var birth = document.getElementById('birth');
+  var birthError = document.getElementById('birth-error');
+  birth.addEventListener('change', function () {
+    var m = /^(\d{2})\.(\d{2})\.(\d{4})$/.exec(birth.value);
+    var d = m && new Date(+m[3], +m[2] - 1, +m[1]);
+    // new Date(2026, 1, 30) quietly becomes 2 March; reject it instead.
+    var valid = d && d.getDate() === +m[1] && d.getMonth() === +m[2] - 1;
+    birthError.hidden = !!valid;
+    birth.setAttribute('aria-invalid', String(!valid));
+    if (valid) { say('birth: ' + iso(d)); }
+  });
+
+  // --- calendar --------------------------------------------------------
+  var MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July',
+                'August', 'September', 'October', 'November', 'December'];
+  var returnInput = document.getElementById('return');
+  var open = document.getElementById('open-calendar');
+  var calendar = document.getElementById('calendar');
+  var monthLabel = document.getElementById('month');
+  var grid = calendar.querySelector('tbody');
+  var shown;     // first day of the month on screen
+  var today;
+  var selected = null;
+
+  function render() {
+    monthLabel.textContent = MONTHS[shown.getMonth()] + ' ' + shown.getFullYear();
+    grid.innerHTML = '';
+    var offset = (shown.getDay() + 6) % 7;   // Monday first
+    var days = new Date(shown.getFullYear(), shown.getMonth() + 1, 0).getDate();
+    var tr = document.createElement('tr');
+    for (var i = 0; i < offset; i++) { tr.appendChild(document.createElement('td')); }
+    for (var day = 1; day <= days; day++) {
+      var date = new Date(shown.getFullYear(), shown.getMonth(), day);
+      var td = document.createElement('td');
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.textContent = day;
+      b.dataset.date = iso(date);
+      // The full date for screen readers - and for getByRole in a test.
+      b.setAttribute('aria-label', day + ' ' + MONTHS[date.getMonth()] + ' ' + date.getFullYear());
+      b.setAttribute('aria-pressed', String(selected === iso(date)));
+      b.disabled = date < today;   // no return date in the past
+      b.addEventListener('click', choose);
+      td.appendChild(b);
+      tr.appendChild(td);
+      if ((offset + day) % 7 === 0) { grid.appendChild(tr); tr = document.createElement('tr'); }
+    }
+    if (tr.children.length) { grid.appendChild(tr); }
+  }
+  function choose(e) {
+    selected = e.target.dataset.date;
+    returnInput.value = selected;
+    setOpen(false);
+    say('return: ' + selected);
+  }
+  function setOpen(isOpen) {
+    calendar.hidden = !isOpen;
+    open.setAttribute('aria-expanded', String(isOpen));
+  }
+  open.addEventListener('click', function () {
+    var now = new Date();
+    today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+    // Opens on the chosen date's month, or on today's.
+    var base = selected ? new Date(selected + 'T00:00:00') : today;
+    shown = new Date(base.getFullYear(), base.getMonth(), 1);
+    render();
+    setOpen(calendar.hidden);
+  });
+  document.getElementById('prev-month').addEventListener('click', function () {
+    shown = new Date(shown.getFullYear(), shown.getMonth() - 1, 1);
+    render();
+  });
+  document.getElementById('next-month').addEventListener('click', function () {
+    shown = new Date(shown.getFullYear(), shown.getMonth() + 1, 1);
+    render();
+  });
+</script>
+</body>
+</html>
