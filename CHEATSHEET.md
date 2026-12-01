@@ -88,6 +88,28 @@ await button.click();
 await (await chooser).setFiles(path);
 ```
 
+## Tables, pagination, date pickers (lesson 05)
+
+```ts
+// a row by its content, then inside it - never by index
+const row = page.getByRole('row').filter({ hasText: 'Rent' });
+page.getByRole('row').filter({ has: page.getByRole('cell', { name: 'Rent', exact: true }) });
+await row.getByRole('button', { name: 'Cancel' }).click();
+await expect(table.locator('tbody tr td:nth-child(2)')).toHaveText(['Salary', 'Rent']);
+const values = await cells.allTextContents();        // no wait: assert a count first
+
+// pagination: wait for the new page before reading it
+await next.click();
+await expect(page.locator('#page-info')).toHaveText('Page 2 of 5');
+if (await next.isDisabled()) { /* last page */ }
+
+// dates
+await page.getByLabel('Departure').fill('2026-07-14');  // type="date": always yyyy-mm-dd
+await birth.fill('15.08.1990'); await birth.press('Tab'); // blur fires change
+await page.clock.setFixedTime(new Date('2026-03-15T10:00:00')); // before goto
+await calendar.getByRole('button', { name: '3 July 2026', exact: true }).click();
+```
+
 ## Assertions used so far
 
 ```ts
