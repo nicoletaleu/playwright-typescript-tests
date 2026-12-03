@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Tables practice</title>
+  <style>
+    table { border-collapse: collapse; margin-bottom: 1em; }
+    th, td { border: 1px solid #999; padding: 2px 8px; text-align: left; }
+    td.amount { text-align: right; }
+    .status[data-status=pending] { color: #a60; }
+    .status[data-status=cancelled] { color: #999; text-decoration: line-through; }
+  </style>
+</head>
+<body>
+<!--FLASH-->
+<!-- Lesson 05. A static table with something to do on some rows, and a table
+     split over pages. Every action is written into #log. -->
+<h1>Tables practice</h1>
+
+<section>
+  <h2>Transactions</h2>
+  <!-- The status is in the text AND in data-status: the text is for people,
+       the attribute is what a test can rely on if the wording changes. -->
+  <table id="transactions">
+    <caption>Transactions</caption>
+    <thead>
+      <tr><th>Date</th><th>Description</th><th>Amount</th><th>Status</th><th>Action</th></tr>
+    </thead>
+    <tbody>
+      <tr data-id="tx-101">
+        <td>2026-03-02</td><td>Salary</td><td class="amount">4500.00</td>
+        <td><span class="status" data-status="booked">Booked</span></td><td></td>
+      </tr>
+      <tr data-id="tx-102">
+        <td>2026-03-04</td><td>Rent</td><td class="amount">-1800.00</td>
+        <td><span class="status" data-status="booked">Booked</span></td><td></td>
+      </tr>
+      <tr data-id="tx-103">
+        <td>2026-03-07</td><td>Electricity bill</td><td class="amount">-212.40</td>
+        <td><span class="status" data-status="pending">Pending</span></td>
+        <td><button type="button">Cancel</button></td>
+      </tr>
+      <tr data-id="tx-104">
+        <td>2026-03-09</td><td>Groceries</td><td class="amount">-356.15</td>
+        <td><span class="status" data-status="booked">Booked</span></td><td></td>
+      </tr>
+      <tr data-id="tx-105">
+        <td>2026-03-11</td><td>Transfer to savings</td><td class="amount">-1000.00</td>
+        <td><span class="status" data-status="pending">Pending</span></td>
+        <td><button type="button">Cancel</button></td>
+      </tr>
+    </tbody>
+  </table>
+</section>
+
+<section>
+  <h2>Customers</h2>
+  <!-- 23 customers, 5 on a page. Only the current page is in the DOM, as with
+       a table filled from a server one page at a time. -->
+  <table id="customers">
+    <caption>Customers</caption>
+    <thead>
+      <tr><th>ID</th><th>Name</th><th>City</th></tr>
+    </thead>
+    <tbody></tbody>
+  </table>
+  <nav aria-label="Pagination">
+    <button type="button" id="prev">Previous</button>
+    <span id="page-info"></span>
+    <button type="button" id="next">Next</button>
+  </nav>
+</section>
+
+<p id="log" aria-live="polite"></p>
+
+<script>
+  var log = document.getElementById('log');
+  function say(text) { log.textContent = text; }
+
+  // --- transactions ----------------------------------------------------
+  document.querySelectorAll('#transactions tbody button').forEach(function (button) {
+    button.addEventListener('click', function () {
+      var row = button.closest('tr');
+      var status = row.querySelector('.status');
+      status.dataset.status = 'cancelled';
+      status.textContent = 'Cancelled';
+      button.remove();
+      say('cancelled: ' + row.dataset.id);
+    });
+  });
+
+  // --- customers -------------------------------------------------------
+  var NAMES = [
+    'Ana Pop', 'Ioana Marin', 'Ion Rusu', 'Maria Ionescu', 'Mihai Popa',
+    'Andrei Stan', 'Elena Dobre', 'Radu Toma', 'Cristina Neagu', 'Paul Avram',
+    'Diana Lungu', 'Vlad Ene', 'Irina Barbu', 'Sorin Dinu', 'Oana Matei',
+    'Gabriel Florea', 'Alina Cozma', 'Bogdan Ilie', 'Roxana Voicu', 'Dan Moldovan',
+    'Laura Preda', 'Victor Sandu', 'Monica Badea'
+  ];
+  var CITIES = ['Cluj-Napoca', 'Bucharest', 'Iasi', 'Timisoara', 'Brasov'];
+  var CUSTOMERS = NAMES.map(function (name, i) {
+    return { id: 'C-' + String(i + 1).padStart(3, '0'), name: name, city: CITIES[i % CITIES.length] };
+  });
+  var PAGE_SIZE = 5;
+  var pages = Math.ceil(CUSTOMERS.length / PAGE_SIZE);
+  var current = 1;
+  var body = document.querySelector('#customers tbody');
+  var prev = document.getElementById('prev');
+  var next = document.getElementById('next');
+  var info = document.getElementById('page-info');
+
+  function render() {
+    body.innerHTML = '';
+    CUSTOMERS.slice((current - 1) * PAGE_SIZE, current * PAGE_SIZE).forEach(function (c) {
+      var tr = document.createElement('tr');
+      [c.id, c.name, c.city].forEach(function (value) {
+        var td = document.createElement('td');
+        td.textContent = value;
+        tr.appendChild(td);
+      });
+      body.appendChild(tr);
+    });
+    info.textContent = 'Page ' + current + ' of ' + pages;
+    prev.disabled = current === 1;
+    next.disabled = current === pages;
+  }
+  // Like a server round trip: the new page arrives a moment after the click.
+  function go(page) {
+    setTimeout(function () { current = page; render(); }, 150);
+  }
+  prev.addEventListener('click', function () { go(current - 1); });
+  next.addEventListener('click', function () { go(current + 1); });
+  render();
+</script>
+</body>
+</html>
