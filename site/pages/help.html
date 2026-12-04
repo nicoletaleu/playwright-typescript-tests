@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Help</title>
+</head>
+<body>
+<!-- A popup opened by window.open on /windows. Choosing a topic tells the
+     opener and closes the popup. -->
+<h1>Help</h1>
+<button type="button">Payments</button>
+<button type="button">Accounts</button>
+
+<script>
+  document.querySelectorAll('button').forEach(function (b) {
+    b.addEventListener('click', function () {
+      if (window.opener) { window.opener.helpAnswered(b.textContent); }
+      window.close();
+    });
+  });
+</script>
+</body>
+</html>

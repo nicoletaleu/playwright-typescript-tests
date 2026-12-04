@@ -110,6 +110,26 @@ await page.clock.setFixedTime(new Date('2026-03-15T10:00:00')); // before goto
 await calendar.getByRole('button', { name: '3 July 2026', exact: true }).click();
 ```
 
+## Frames, tabs, popups, contexts (lesson 07)
+
+```ts
+// frames: step inside, chain for nested ones
+const payment = page.frameLocator('iframe[title="Payment"]');
+const check = payment.frameLocator('iframe[title="Security check"]');
+await check.getByLabel('SMS code').fill('123456');
+page.getByTitle('Payment').contentFrame();             // same, from a locator
+
+// a new tab or popup: wait first, click, then await
+const tabPromise = context.waitForEvent('page');
+await page.getByRole('link', { name: 'Read the terms' }).click();
+const tab = await tabPromise;
+const popupPromise = page.waitForEvent('popup');        // window.open
+
+// two users at once
+const other = await browser.newContext({ baseURL });
+try { const p = await other.newPage(); /* ... */ } finally { await other.close(); }
+```
+
 ## Assertions used so far
 
 ```ts

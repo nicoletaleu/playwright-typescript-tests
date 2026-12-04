@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Payment</title>
+  <style> iframe { border: 1px dashed #999; width: 26em; height: 6em; } </style>
+</head>
+<body>
+<!-- Inside the "Payment" iframe of /frames. The Pay button stays disabled
+     until the nested "Security check" frame confirms the code. -->
+<h2>Card payment</h2>
+<label for="holder">Card holder</label>
+<input id="holder" type="text" autocomplete="off">
+
+<iframe title="Security check" src="/frame_check"></iframe>
+
+<button type="button" id="pay" disabled>Pay</button>
+<p id="payment-result"></p>
+
+<script>
+  var pay = document.getElementById('pay');
+  // The nested frame calls this through window.parent once the code is right.
+  window.codeVerified = function () { pay.disabled = false; };
+
+  pay.addEventListener('click', function () {
+    var holder = document.getElementById('holder').value.trim();
+    if (!holder) {
+      document.getElementById('payment-result').textContent = 'Enter the card holder';
+      return;
+    }
+    document.getElementById('payment-result').textContent = 'Paid by ' + holder;
+    window.parent.postMessage('paid: ' + holder, location.origin);
+  });
+</script>
+</body>
+</html>

@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Windows practice</title>
+</head>
+<body>
+<!--FLASH-->
+<!-- Lesson 07. Two ways a page opens another one: a link with
+     target="_blank" (a new tab) and window.open (a popup that can talk back
+     to the page that opened it). -->
+<h1>Windows practice</h1>
+
+<p><a href="/terms" target="_blank" rel="noopener">Read the terms</a></p>
+
+<!-- The popup is opened 200 ms after the click, as when a page first asks a
+     server where to send you. -->
+<button type="button" id="open-help">Open help</button>
+
+<p id="log" aria-live="polite"></p>
+
+<script>
+  document.getElementById('open-help').addEventListener('click', function () {
+    setTimeout(function () {
+      window.open('/help', 'help', 'width=480,height=360');
+    }, 200);
+  });
+  // Called by the help popup through window.opener.
+  window.helpAnswered = function (topic) {
+    document.getElementById('log').textContent = 'help topic: ' + topic;
+  };
+</script>
+</body>
+</html>
