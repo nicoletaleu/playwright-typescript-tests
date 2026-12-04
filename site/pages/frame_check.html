@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Security check</title>
+</head>
+<body>
+<!-- Nested two levels deep: /frames > Payment > Security check.
+     The practice code is 123456. -->
+<label for="code">SMS code</label>
+<input id="code" type="text" inputmode="numeric" maxlength="6" autocomplete="one-time-code">
+<button type="button" id="verify">Verify</button>
+<span id="check-result"></span>
+
+<script>
+  document.getElementById('verify').addEventListener('click', function () {
+    var ok = document.getElementById('code').value === '123456';
+    document.getElementById('check-result').textContent = ok ? 'Verified' : 'Wrong code';
+    if (ok) { window.parent.codeVerified(); }
+  });
+</script>
+</body>
+</html>

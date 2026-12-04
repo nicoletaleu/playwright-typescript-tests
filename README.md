@@ -30,7 +30,7 @@ one page is in [`CHEATSHEET.md`](CHEATSHEET.md).
 | 04 | [Dropdowns and uploads](tests/04-dropdowns-uploads/) | done |
 | 05 | [Tables, pagination, date pickers](tests/05-tables-dates/) | examples + exercises |
 | 06 | [Dialogs](tests/06-dialogs/) | examples (from the Robot port) |
-| 07 | Frames, tabs, popups, contexts | planned |
+| 07 | [Frames, tabs, popups, contexts](tests/07-frames-tabs/) | examples + exercises |
 | 08 | [Auto-waiting and timeouts](tests/08-waits/) | examples (from the Robot port) |
 | 09 | Assertions and Codegen | planned |
 | 10 | Screenshots, video, Trace Viewer | planned |

@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Frames practice</title>
+  <style> iframe { border: 1px solid #999; width: 32em; height: 16em; } </style>
+</head>
+<body>
+<!--FLASH-->
+<!-- Lesson 07. A checkout page that embeds a payment form in an iframe, as a
+     real shop embeds its payment provider. The payment form embeds a second
+     frame for the SMS code. Each document is separate: a locator on this page
+     does not see inside them. -->
+<h1>Checkout</h1>
+<p>Order total: <strong id="total">249.90 RON</strong></p>
+
+<iframe title="Payment" name="payment" src="/frame_payment"></iframe>
+
+<p id="log" aria-live="polite"></p>
+
+<script>
+  // The frame reports back with postMessage, the only way a cross-document
+  // page can talk to its parent without sharing variables.
+  window.addEventListener('message', function (e) {
+    if (e.origin !== location.origin) { return; }
+    document.getElementById('log').textContent = e.data;
+  });
+</script>
+</body>
+</html>
