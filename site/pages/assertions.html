@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Assertions practice</title>
+  <style>
+    dl { display: grid; grid-template-columns: max-content auto; gap: 2px 12px; }
+    dt { font-weight: bold; }
+    [data-state=shipped] { color: #070; }
+  </style>
+</head>
+<body>
+<!--FLASH-->
+<!-- Lesson 09. Things that change after a moment, things that only change
+     when you ask again, and a card with many fields to check at once. -->
+<h1>Assertions practice</h1>
+
+<section>
+  <h2>Price</h2>
+  <!-- The price arrives 300 ms after the click: a retrying assertion waits
+       for it, a value read straight away does not. -->
+  <button type="button" id="load-price">Load price</button>
+  <p>Price: <output id="price" aria-label="Price"></output></p>
+</section>
+
+<section>
+  <h2>Order</h2>
+  <!-- The status never changes on its own: only a refresh fetches a new one.
+       It moves on at the 2nd and the 4th refresh, as a slow backend would. -->
+  <p>Order <strong>#4521</strong>: <span id="status" data-state="pending">Pending</span></p>
+  <button type="button" id="refresh">Refresh status</button>
+</section>
+
+<section>
+  <h2>Profile</h2>
+  <dl id="profile" aria-label="Profile">
+    <dt>Name</dt><dd id="p-name">Ana Pop</dd>
+    <dt>Email</dt><dd id="p-email">ana.pop@example.test</dd>
+    <dt>Plan</dt><dd id="p-plan">Premium</dd>
+    <dt>Renews</dt><dd id="p-renews">2027-01-15</dd>
+    <dt>Country</dt><dd id="p-country">Romania</dd>
+  </dl>
+</section>
+
+<section>
+  <h2>Notifications</h2>
+  <!-- Three notifications go out, one every 200 ms. The page only shows the
+       latest; the full list is in window.sentNotifications, which nothing on
+       screen reflects - a job for expect.poll. -->
+  <button type="button" id="notify">Send 3 notifications</button>
+  <p id="last-notification" aria-live="polite"></p>
+</section>
+
+<script>
+  // --- price -----------------------------------------------------------
+  document.getElementById('load-price').addEventListener('click', function () {
+    setTimeout(function () { document.getElementById('price').textContent = '149.00 RON'; }, 300);
+  });
+
+  // --- order -----------------------------------------------------------
+  var STATES = [['pending', 'Pending'], ['processing', 'Processing'], ['shipped', 'Shipped']];
+  var refreshes = 0;
+  // Not "status": a global var of that name is window.status, a browser
+  // property that turns whatever is assigned to it into a string.
+  var orderStatus = document.getElementById('status');
+  document.getElementById('refresh').addEventListener('click', function () {
+    refreshes++;
+    setTimeout(function () {
+      var state = STATES[Math.min(Math.floor(refreshes / 2), 2)];
+      orderStatus.dataset.state = state[0];
+      orderStatus.textContent = state[1];
+    }, 100);
+  });
+
+  // --- notifications ---------------------------------------------------
+  window.sentNotifications = [];
+  document.getElementById('notify').addEventListener('click', function () {
+    ['Payment received', 'Card shipped', 'Statement ready'].forEach(function (text, i) {
+      setTimeout(function () {
+        window.sentNotifications.push(text);
+        document.getElementById('last-notification').textContent = text;
+      }, 200 * (i + 1));
+    });
+  });
+</script>
+</body>
+</html>

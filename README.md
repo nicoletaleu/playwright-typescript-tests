@@ -32,7 +32,7 @@ one page is in [`CHEATSHEET.md`](CHEATSHEET.md).
 | 06 | [Dialogs](tests/06-dialogs/) | examples (from the Robot port) |
 | 07 | [Frames, tabs, popups, contexts](tests/07-frames-tabs/) | examples + exercises |
 | 08 | [Auto-waiting and timeouts](tests/08-waits/) | examples (from the Robot port) |
-| 09 | Assertions and Codegen | planned |
+| 09 | [Assertions and Codegen](tests/09-assertions-codegen/) | examples + exercises |
 | 10 | Screenshots, video, Trace Viewer | planned |
 | 11 | Flaky tests | planned |
 | 12 | Hooks, annotations, tags | planned |
