@@ -130,6 +130,27 @@ const other = await browser.newContext({ baseURL });
 try { const p = await other.newPage(); /* ... */ } finally { await other.close(); }
 ```
 
+## Assertions and Codegen (lesson 09)
+
+```ts
+await expect(locator).toHaveText('149.00 RON');        // web-first: retried
+expect(await locator.textContent()).toBe('...');       // read once: too early
+await expect(status).not.toHaveText('Pending');        // waits for it to change
+
+await expect.poll(() => page.evaluate(() => window.count), { timeout: 3000 }).toBe(3);
+await expect(async () => {                             // retry a block, actions included
+  await refresh.click();
+  await expect(status).toHaveText('Shipped', { timeout: 300 });
+}).toPass({ intervals: [100, 200], timeout: 5000 });
+
+await expect.soft(field).toHaveText('Premium');        // record, continue
+expect(test.info().errors).toHaveLength(0);
+```
+
+```bash
+npx playwright codegen http://127.0.0.1:3000/assertions   # record a draft
+```
+
 ## Assertions used so far
 
 ```ts
