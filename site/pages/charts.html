@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Charts practice</title>
+  <style>
+    /* Lesson 10 compares a screenshot of #chart with a stored one, on Windows
+       locally and on Linux in CI. Text is drawn by each OS's own fonts and
+       never matches pixel for pixel, so the chart has none: plain rectangles,
+       fixed sizes, no rounded corners, no shadows, no animation. */
+    #chart { position: relative; width: 320px; height: 160px; background: #fff; border: 1px solid #333; }
+    .bar { position: absolute; bottom: 0; width: 40px; background: #4a6fa5; }
+    .bar.savings { background: #3c9a5f; }
+    /* The one thing that changes on every load. Fixed size, so its text
+       cannot move anything else; the test masks it. */
+    #updated { position: absolute; top: 4px; right: 4px; width: 150px; height: 16px;
+               overflow: hidden; font: 12px monospace; color: #333; }
+  </style>
+</head>
+<body>
+<!--FLASH-->
+<h1>Monthly spending</h1>
+
+<div id="chart" role="img" aria-label="Monthly spending chart">
+  <div class="bar" style="left: 20px;  height: 60px"></div>
+  <div class="bar" style="left: 80px;  height: 100px"></div>
+  <div class="bar" style="left: 140px; height: 80px"></div>
+  <div class="bar" style="left: 200px; height: 120px"></div>
+  <div class="bar savings" id="savings" style="left: 260px; height: 50px" hidden></div>
+  <div id="updated"></div>
+</div>
+
+<p>
+  <button type="button" id="toggle-savings">Show savings</button>
+  <button type="button" id="report">Generate report</button>
+</p>
+<pre id="report-output" aria-label="Report"></pre>
+
+<script>
+  document.getElementById('updated').textContent = 'updated ' + new Date().toISOString().slice(11, 19);
+
+  var savings = document.getElementById('savings');
+  var toggle = document.getElementById('toggle-savings');
+  toggle.addEventListener('click', function () {
+    savings.hidden = !savings.hidden;
+    toggle.textContent = savings.hidden ? 'Show savings' : 'Hide savings';
+  });
+
+  document.getElementById('report').addEventListener('click', function () {
+    var months = ['Jan', 'Feb', 'Mar', 'Apr'];
+    var bars = document.querySelectorAll('.bar:not(.savings)');
+    var report = months.map(function (m, i) { return { month: m, spent: parseInt(bars[i].style.height, 10) * 10 }; });
+    document.getElementById('report-output').textContent = JSON.stringify(report, null, 2);
+  });
+</script>
+</body>
+</html>

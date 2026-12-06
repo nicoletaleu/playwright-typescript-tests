@@ -14,6 +14,11 @@ export default defineConfig({
   // No retries, locally or in CI. A retry turns a flaky test green and hides
   // it; Robot Day 24 is the long version of why that is the wrong default.
   retries: 0,
+  // The default path ends in -chromium-win32.png / -chromium-linux.png: one
+  // baseline per OS, because fonts render differently. Lesson 10 screenshots
+  // only text-free elements, which render the same everywhere, so one file
+  // serves Windows locally and Linux in CI.
+  snapshotPathTemplate: '{testDir}/{testFileDir}/__screenshots__/{arg}{ext}',
   reporter: [['list'], ['html', { open: 'never' }], ['junit', { outputFile: 'test-results/junit.xml' }]],
   use: {
     // Kept for every failure, so a red CI run can be opened in the trace

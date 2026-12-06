@@ -151,6 +151,25 @@ expect(test.info().errors).toHaveLength(0);
 npx playwright codegen http://127.0.0.1:3000/assertions   # record a draft
 ```
 
+## Screenshots, video, Trace Viewer (lesson 10)
+
+```ts
+const shot = await page.screenshot({ fullPage: true });
+await testInfo.attach('page', { body: shot, contentType: 'image/png' });
+await chart.screenshot({ path: testInfo.outputPath('chart.png') });
+
+await expect(chart).toHaveScreenshot('chart.png', { mask: [page.locator('#updated')] });
+
+test.use({ video: 'on', trace: 'on' });               // top of the file, not in a describe
+await test.step('show the savings bar', async () => { /* ... */ });
+```
+
+```bash
+npx playwright test --update-snapshots               # write / rewrite baselines
+npx playwright show-trace test-results/<test>/trace.zip
+npm run report                                       # the HTML report
+```
+
 ## Assertions used so far
 
 ```ts

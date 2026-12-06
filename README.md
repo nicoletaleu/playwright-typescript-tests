@@ -33,7 +33,7 @@ one page is in [`CHEATSHEET.md`](CHEATSHEET.md).
 | 07 | [Frames, tabs, popups, contexts](tests/07-frames-tabs/) | examples + exercises |
 | 08 | [Auto-waiting and timeouts](tests/08-waits/) | examples (from the Robot port) |
 | 09 | [Assertions and Codegen](tests/09-assertions-codegen/) | examples + exercises |
-| 10 | Screenshots, video, Trace Viewer | planned |
+| 10 | [Screenshots, video, Trace Viewer](tests/10-screenshots-traces/) | examples + exercises |
 | 11 | Flaky tests | planned |
 | 12 | Hooks, annotations, tags | planned |
 | 13 | Parallel execution and sharding | planned |
