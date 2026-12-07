@@ -170,6 +170,24 @@ npx playwright show-trace test-results/<test>/trace.zip
 npm run report                                       # the HTML report
 ```
 
+## Flaky tests (lesson 11)
+
+```ts
+await page.route((url) => url.searchParams.get('q') === 'ca', async (route) => {
+  await new Promise((r) => setTimeout(r, 500));        // pin the bad timing
+  await route.continue();                              // or route.abort() / route.fulfill({ json })
+});
+const late = page.waitForResponse((r) => r.url().includes('q=ca'));
+await input.pressSequentially('cash');                 // one request per key; fill() sends one
+await late;                                            // wait for the late one itself
+await expect.poll(() => sent).toEqual(['c', 'ca', 'cas', 'cash']);
+```
+
+```bash
+npx playwright test tests/11-flaky-tests --repeat-each=100 --workers=8   # find a flake
+npx playwright test --fail-on-flaky-tests                               # if retries are on
+```
+
 ## Assertions used so far
 
 ```ts

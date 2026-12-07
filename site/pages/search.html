@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Search practice</title>
+</head>
+<body>
+<!--FLASH-->
+<!-- Lesson 11. A search-as-you-type box with a race in it: every keystroke
+     sends a request, and every response is drawn when it arrives. If an
+     early, short query ("ca") answers after a later one ("cash"), its
+     results overwrite the right ones. On a fast local server that almost
+     never happens - which is exactly what makes a test of it flaky.
+
+     /search?safe=1 is the fixed version: it draws only the answer to the
+     latest request and drops the rest. -->
+<h1>Search transactions</h1>
+<label for="q">Search</label>
+<input id="q" type="search" autocomplete="off">
+<p id="mode"></p>
+<ul id="results" aria-label="Results"></ul>
+
+<script>
+  var safe = new URLSearchParams(location.search).get('safe') === '1';
+  document.getElementById('mode').textContent = safe ? 'mode: latest request wins' : 'mode: last response wins';
+  var input = document.getElementById('q');
+  var list = document.getElementById('results');
+  var latest = 0;
+
+  input.addEventListener('input', function () {
+    var id = ++latest;
+    fetch('/api/search?q=' + encodeURIComponent(input.value))
+      .then(function (r) { return r.json(); })
+      .then(function (data) {
+        // The fix is this one line: a response to an older request is stale.
+        if (safe && id !== latest) { return; }
+        list.innerHTML = '';
+        data.results.forEach(function (name) {
+          var li = document.createElement('li');
+          li.textContent = name;
+          list.appendChild(li);
+        });
+        list.dataset.query = data.q;
+      });
+  });
+</script>
+</body>
+</html>

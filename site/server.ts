@@ -65,6 +65,9 @@ async function handle(req: IncomingMessage, res: ServerResponse): Promise<void> 
   if (urlPath === '/secure' && !cookie(req, 'session')) {
     return redirect(res, '/login', { flash: 'You must login to view the secure area!' });
   }
+  if (urlPath === '/api/search') {
+    return search(req, res);
+  }
   if (urlPath === '/logout') {
     return redirect(res, '/login', { flash: 'You logged out of the secure area!', session: '' });
   }
@@ -84,6 +87,18 @@ async function logIn(req: IncomingMessage, res: ServerResponse): Promise<void> {
     return redirect(res, '/login', { flash: 'Your password is invalid!' });
   }
   return redirect(res, '/secure', { flash: 'You logged into a secure area!', session: username });
+}
+
+// Lesson 11: the one JSON endpoint. It answers at once; a test that wants a
+// slow answer delays it with page.route, so the timing is the test's choice.
+const TRANSACTIONS = ['Cafe Central', 'Cafeteria', 'Car rental', 'Cash withdrawal', 'Cashback', 'Coffee beans'];
+
+function search(req: IncomingMessage, res: ServerResponse): void {
+  const q = (new URL(req.url ?? '/', 'http://x').searchParams.get('q') ?? '').toLowerCase();
+  const results = q ? TRANSACTIONS.filter((t) => t.toLowerCase().startsWith(q)) : [];
+  res.statusCode = 200;
+  res.setHeader('Content-Type', 'application/json; charset=utf-8');
+  res.end(JSON.stringify({ q, results }));
 }
 
 async function serve(req: IncomingMessage, res: ServerResponse, urlPath: string): Promise<void> {
