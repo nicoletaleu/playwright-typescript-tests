@@ -101,7 +101,14 @@ test.describe('tabs and popups', () => {
     await expect(help.getByRole('heading', { name: 'Help' })).toBeVisible();
     // The popup closes itself after the click; wait for that before asserting.
     const closed = help.waitForEvent('close');
-    await help.getByRole('button', { name: 'Payments' }).click();
+    // The click closes the page it is acting on. click() may still be doing
+    // its last steps when that happens and then rejects with "Target page,
+    // context or browser has been closed" - about 1 run in 300 under load,
+    // which is how it failed once in CI. Closing is the expected result
+    // here, so that one error is fine; any other error is still thrown.
+    await help.getByRole('button', { name: 'Payments' }).click().catch((error) => {
+      if (!help.isClosed()) throw error;
+    });
     await closed;
 
     expect(help.isClosed()).toBe(true);
