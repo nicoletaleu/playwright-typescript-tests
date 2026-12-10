@@ -237,6 +237,17 @@ npx playwright test tests/14-data-driven --list       # the tests the data produ
 npx playwright test -g "csv: valid"                   # one row
 ```
 
+## Storage state (lesson 15)
+
+```ts
+const state = await context.storageState();                    // { cookies, origins }
+await context.storageState({ path: 'state.json' });            // also writes it - a credential, never commit
+const ctx = await browser.newContext({ storageState: state }); // starts logged in
+test.use({ storageState: { cookies: [], origins: [] } });      // logged out again
+// per worker, as in tests/15-storage-state/auth.ts:
+storageState: async ({ workerStorageState }, use) => { await use(workerStorageState); },
+```
+
 ## Assertions used so far
 
 ```ts

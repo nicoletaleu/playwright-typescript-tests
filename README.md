@@ -38,7 +38,7 @@ one page is in [`CHEATSHEET.md`](CHEATSHEET.md).
 | 12 | [Hooks, annotations, tags](tests/12-hooks-tags/) | examples + exercises |
 | 13 | [Parallel execution and sharding](tests/13-parallel/) | examples + exercises |
 | 14 | [Data-driven tests: JSON, CSV, Excel](tests/14-data-driven/) | examples + exercises |
-| 15 | Storage state | planned |
+| 15 | [Storage state](tests/15-storage-state/) | examples + exercises |
 | 16 | [Page objects and fixtures](tests/16-page-objects/) | examples (from the Robot port) |
 | 17 | API testing with Playwright | planned |
 | 18 | CI and reports | planned |
