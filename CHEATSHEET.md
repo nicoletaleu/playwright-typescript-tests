@@ -192,7 +192,7 @@ npx playwright test --fail-on-flaky-tests                               # if ret
 
 ```ts
 test.beforeEach(async ({ page }) => { await page.goto('/login'); });   // around every test
-test.beforeAll(async ({ browser }) => { /* no page here */ });          // per worker; per test if fullyParallel
+test.beforeAll(async ({ browser }) => { /* no page here */ });          // per worker; never assume how many times
 test.afterEach(async ({ page }, testInfo) => {
   if (testInfo.status !== testInfo.expectedStatus) await testInfo.attach('url', { body: page.url() });
 });

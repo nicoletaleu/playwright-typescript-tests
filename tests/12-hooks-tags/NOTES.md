@@ -7,10 +7,15 @@ test in their scope, `beforeAll` / `afterAll` once per worker. Scope is the
 file or the `test.describe` they are in; outer `beforeEach` runs before inner,
 outer `afterEach` after inner.
 
-- `beforeAll` runs **once per worker**, not once per run. With
-  `fullyParallel` (this repo) every test is scheduled alone, so `beforeAll`
-  and `afterAll` run around **each test** - even two tests in a row in one
-  worker (`hooks.spec.ts` proves it). Set-up there must be safe to run twice.
+- `beforeAll` runs **per worker**, not once per run, and the number of times
+  is not the test's to know. With `fullyParallel` (this repo) a describe's
+  tests can be spread over several workers, each running its own
+  `beforeAll`; a failed test replaces the worker, and the new one runs it
+  again; and two tests in a row in one worker sometimes share a `beforeAll`
+  and sometimes get `afterAll` + `beforeAll` between them. So set-up there
+  must be safe to run again, and a test may assert that `beforeAll` ran,
+  never how many times. `hooks.spec.ts` once asserted the count: it passed
+  with 6 workers locally and failed in CI with 2.
 - `beforeAll` gets worker fixtures only (`browser`, `siteUrl`), never `page`.
   If a set-up step is needed by many tests, a worker-scoped **fixture** is
   usually better than `beforeAll` (lesson 16).
@@ -41,7 +46,7 @@ tags; `--grep-invert` excludes.
 |---|---|
 | `test.describe('name', () => { ... })` | group; hooks and `test.use` inside apply to the group |
 | `test.beforeEach(async ({ page }, testInfo) => {})` | around every test |
-| `test.beforeAll(async ({ browser }) => {})` | once per worker (per test if fullyParallel); no `page` |
+| `test.beforeAll(async ({ browser }) => {})` | per worker, at least once before the group's tests; count not fixed; no `page` |
 | `test.skip()` / `test.skip(cond, reason)` | in the body: stops there |
 | `test.fixme(...)` / `test.fail(...)` / `test.slow(...)` | same signatures |
 | `test('t', { tag: '@smoke', annotation: {...} }, ...)` | details object |

@@ -7,12 +7,15 @@
  * - beforeEach / afterEach run around EVERY test in their scope (the file, or
  *   the describe they sit in). Outer ones run first on the way in and last on
  *   the way out.
- * - beforeAll / afterAll run once per worker, not once per run - and with
- *   fullyParallel (this repo) it is less than that: every test is scheduled
- *   on its own, so beforeAll and afterAll run around EACH test, even two
- *   tests in a row in the same worker. The test below proves it. Without
- *   fullyParallel, a file's tests share one worker and one beforeAll.
- *   Either way, anything beforeAll sets up must be safe to set up twice.
+ * - beforeAll / afterAll run per worker, not once per run, and how many
+ *   times is not up to the test. With fullyParallel (this repo) a describe's
+ *   tests can be spread over several workers, and each runs beforeAll for
+ *   itself; a failed test replaces the worker, and the new one runs it
+ *   again; and even two tests in a row in ONE worker sometimes share a
+ *   beforeAll and sometimes get afterAll + beforeAll in between - this file
+ *   has shown both, depending on what else was in the run. So anything
+ *   beforeAll sets up must be safe to set up again, and a test may assert
+ *   only that it ran, never how many times. The second test below does that.
  * - beforeAll cannot use `page` or `context`: those are per test. It gets
  *   worker-scoped fixtures only (`browser`, and `siteUrl` here).
  * - afterEach runs even when the test failed, so it is where cleanup and
@@ -41,6 +44,10 @@ test.describe('hook order', () => {
     log.push('outer afterEach');
   });
 
+  test.afterAll(async () => {
+    log.push('afterAll');
+  });
+
   test.describe('nested', () => {
     test.beforeEach(async () => {
       log.push('inner beforeEach');
@@ -55,11 +62,19 @@ test.describe('hook order', () => {
       expect(log.slice(-3)).toEqual(['beforeAll', 'outer beforeEach', 'inner beforeEach']);
     });
 
-    test('under fullyParallel, beforeAll runs again for every test', async () => {
-      // The same three, again. If this worker ran the test above first, the
-      // log also holds its afterEach hooks (inner, then outer) - and no
-      // shared beforeAll: the describe was set up again for this test.
-      expect(log.slice(-3)).toEqual(['beforeAll', 'outer beforeEach', 'inner beforeEach']);
+    test('beforeAll has run - how many times is the scheduler\'s choice', async () => {
+      // Three histories of this test, all seen in this repo:
+      //   a fresh worker:            beforeAll, outer beforeEach, inner beforeEach
+      //   after the test above,
+      //   sharing its beforeAll:     ..., outer afterEach, outer beforeEach, inner beforeEach
+      //   after it, set up again:    ..., outer afterEach, afterAll, beforeAll, outer beforeEach, ...
+      // An earlier version asserted only the first: it passed with 6 workers
+      // locally and failed with 2 in CI. What holds in all three: the group
+      // was set up, and not torn down since.
+      const lastSetUp = log.lastIndexOf('beforeAll');
+      expect(lastSetUp).toBeGreaterThanOrEqual(0);
+      expect(log.lastIndexOf('afterAll')).toBeLessThan(lastSetUp);
+      expect(log.slice(-2)).toEqual(['outer beforeEach', 'inner beforeEach']);
     });
   });
 });
