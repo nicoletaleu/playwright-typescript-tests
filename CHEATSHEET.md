@@ -188,6 +188,25 @@ npx playwright test tests/11-flaky-tests --repeat-each=100 --workers=8   # find 
 npx playwright test --fail-on-flaky-tests                               # if retries are on
 ```
 
+## Hooks, annotations, tags (lesson 12)
+
+```ts
+test.beforeEach(async ({ page }) => { await page.goto('/login'); });   // around every test
+test.beforeAll(async ({ browser }) => { /* no page here */ });          // per worker; never assume how many times
+test.afterEach(async ({ page }, testInfo) => {
+  if (testInfo.status !== testInfo.expectedStatus) await testInfo.attach('url', { body: page.url() });
+});
+test.skip(browserName === 'webkit', 'reason');      // also test.fixme / test.fail / test.slow
+test('t', { tag: ['@smoke', '@login'], annotation: { type: 'issue', description: 'url' } }, async () => {});
+test.describe('login', { tag: '@login' }, () => { /* every test gets @login */ });
+```
+
+```bash
+npx playwright test --grep @smoke                         # npm run test:smoke
+npx playwright test --grep-invert @slow
+npx playwright test --grep "(?=.*@login)(?=.*@smoke)"     # both tags
+```
+
 ## Assertions used so far
 
 ```ts
