@@ -1,0 +1,7 @@
+[
+  { "id": "valid", "username": "tomsmith", "password": "SuperSecretPassword!", "expected": "You logged into a secure area!" },
+  { "id": "unknown user", "username": "ghost-user", "password": "SuperSecretPassword!", "expected": "Your username is invalid!" },
+  { "id": "wrong password", "username": "tomsmith", "password": "wrong-password", "expected": "Your password is invalid!" },
+  { "id": "empty fields", "username": "", "password": "", "expected": "Your username is invalid!" },
+  { "id": "username in upper case", "username": "TOMSMITH", "password": "SuperSecretPassword!", "expected": "Your username is invalid!" }
+]

@@ -223,6 +223,20 @@ npx playwright test --workers=1                       # one at a time
 npx playwright test --shard=1/3                       # a third of the suite (also 2/3, 3/3)
 ```
 
+## Data-driven tests (lesson 14)
+
+```ts
+const rows = JSON.parse(readFileSync(join(__dirname, 'data', 'logins.json'), 'utf8'));
+for (const row of rows) {                             // one test per row, at collection time
+  test(`login: ${row.id}`, async ({ page }) => { /* use row */ });   // unique title per row
+}
+```
+
+```bash
+npx playwright test tests/14-data-driven --list       # the tests the data produced
+npx playwright test -g "csv: valid"                   # one row
+```
+
 ## Assertions used so far
 
 ```ts
