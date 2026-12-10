@@ -207,6 +207,22 @@ npx playwright test --grep-invert @slow
 npx playwright test --grep "(?=.*@login)(?=.*@smoke)"     # both tags
 ```
 
+## Parallel execution (lesson 13)
+
+```ts
+test.describe.configure({ mode: 'serial' });          // in order, one worker, skip the rest on failure
+test.beforeAll(async ({ browser, siteUrl }) => {      // a page shared by the serial group
+  page = await browser.newPage({ baseURL: siteUrl });
+});
+testInfo.parallelIndex                                // slot 0..workers-1: unique among running tests
+testInfo.workerIndex                                  // process number: only grows
+```
+
+```bash
+npx playwright test --workers=1                       # one at a time
+npx playwright test --shard=1/3                       # a third of the suite (also 2/3, 3/3)
+```
+
 ## Assertions used so far
 
 ```ts

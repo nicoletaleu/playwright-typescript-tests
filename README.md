@@ -36,7 +36,7 @@ one page is in [`CHEATSHEET.md`](CHEATSHEET.md).
 | 10 | [Screenshots, video, Trace Viewer](tests/10-screenshots-traces/) | examples + exercises |
 | 11 | [Flaky tests](tests/11-flaky-tests/) | examples + exercises |
 | 12 | [Hooks, annotations, tags](tests/12-hooks-tags/) | examples + exercises |
-| 13 | Parallel execution and sharding | planned |
+| 13 | [Parallel execution and sharding](tests/13-parallel/) | examples + exercises |
 | 14 | Data-driven tests: JSON, CSV, Excel | planned |
 | 15 | Storage state | planned |
 | 16 | [Page objects and fixtures](tests/16-page-objects/) | examples (from the Robot port) |
