@@ -1,0 +1,5 @@
+id,username,password,expected
+valid,tomsmith,SuperSecretPassword!,You logged into a secure area!
+password with a comma,tomsmith,"Super,Secret",Your password is invalid!
+password with quotes,tomsmith,"say ""hi""",Your password is invalid!
+trailing space in username,tomsmith ,SuperSecretPassword!,Your username is invalid!
