@@ -40,7 +40,7 @@ one page is in [`CHEATSHEET.md`](CHEATSHEET.md).
 | 14 | [Data-driven tests: JSON, CSV, Excel](tests/14-data-driven/) | examples + exercises |
 | 15 | [Storage state](tests/15-storage-state/) | examples + exercises |
 | 16 | [Page objects and fixtures](tests/16-page-objects/) | examples (from the Robot port) |
-| 17 | API testing with Playwright | planned |
+| 17 | [API testing with Playwright](tests/17-api-testing/) | examples + exercises |
 | 18 | CI and reports | planned |
 | 19 | Cross-browser | planned |
 
