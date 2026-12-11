@@ -248,6 +248,18 @@ test.use({ storageState: { cookies: [], origins: [] } });      // logged out aga
 storageState: async ({ workerStorageState }, use) => { await use(workerStorageState); },
 ```
 
+## API testing (lesson 17)
+
+```ts
+const response = await request.get('/api/search', { params: { q: 'cash' } });
+await expect(response).toBeOK();                                   // resolves on 404 too - check it
+expect(await response.json()).toEqual({ q: 'cash', results: [...] });
+await request.post('/login', { form: { username, password }, maxRedirects: 0 });  // see the 303 itself
+await request.fetch('/api/search', { method: 'DELETE' });
+await page.request.post('/login', { form: {...} });                 // shares the page's cookies
+await page.route('**/api/search?*', (route) => route.fulfill({ json: { results: [] } }));  // mock
+```
+
 ## Assertions used so far
 
 ```ts
