@@ -260,6 +260,21 @@ await page.request.post('/login', { form: {...} });                 // shares th
 await page.route('**/api/search?*', (route) => route.fulfill({ json: { results: [] } }));  // mock
 ```
 
+## CI and reports (lesson 18)
+
+```ts
+await test.step('log in', async () => { /* a foldable row in the report; can return a value */ });
+await testInfo.attach('response', { body: JSON.stringify(data), contentType: 'application/json' });
+forbidOnly: !!process.env.CI,                         // config: a stray test.only fails the CI run
+```
+
+```bash
+npx playwright test --shard=2/3 --reporter=blob       # a third of the suite, raw results (blob-report/)
+npx playwright merge-reports --reporter=html ./all-blob-reports   # the shards, back in one report
+npx playwright test --reporter=list,./path/to/reporter.ts         # add a custom reporter
+npx playwright show-report                            # open playwright-report/
+```
+
 ## Assertions used so far
 
 ```ts

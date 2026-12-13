@@ -1,0 +1,95 @@
+# The same suite as playwright.yml, split over three machines and put back
+# together: lesson 18. It runs only on request (Actions -> playwright-sharded
+# -> Run workflow) and when this file changes, so it never slows down an
+# ordinary pull request.
+#
+# Each shard runs a third of the tests and writes a "blob" report - the raw
+# results, not a readable report. The last job downloads the three blobs and
+# merges them into one HTML report, as if one machine had run everything.
+name: playwright-sharded
+
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - ".github/workflows/playwright-sharded.yml"
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    strategy:
+      # One red shard must not cancel the other two: the merged report should
+      # show every failure of the run, not only the first one found.
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3]
+
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@v7
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: "22"
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Install the Chromium browser
+        run: npx playwright install --with-deps chromium
+
+      # --reporter=blob replaces the reporters in playwright.config.ts for
+      # this run only. The blob goes to blob-report/ (git-ignored).
+      - name: Run shard ${{ matrix.shard }} of 3
+        run: npx playwright test --shard=${{ matrix.shard }}/3 --reporter=blob
+        env:
+          CI: "true"
+
+      # Artifact names must be unique inside a run, so the shard number is
+      # part of the name; the merge job collects them all by that prefix.
+      - name: Upload the blob report
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: blob-report-${{ matrix.shard }}
+          path: blob-report/
+          retention-days: 1
+
+  merge-reports:
+    # !cancelled(), not always(): the merge must also run when a shard failed
+    # (that is when the report matters) but not when someone cancelled the run.
+    if: ${{ !cancelled() }}
+    needs: test
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@v7
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: "22"
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Download the blob reports
+        uses: actions/download-artifact@v8
+        with:
+          path: all-blob-reports
+          pattern: blob-report-*
+          merge-multiple: true
+
+      - name: Merge them into one HTML report
+        run: npx playwright merge-reports --reporter=html ./all-blob-reports
+
+      - name: Upload the merged HTML report
+        uses: actions/upload-artifact@v7
+        with:
+          name: playwright-report-merged
+          path: playwright-report/
+          retention-days: 14
