@@ -37,8 +37,8 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
-      - name: Install the Chromium browser
-        run: npx playwright install --with-deps chromium
+      - name: Install the browsers
+        run: npx playwright install --with-deps chromium firefox webkit
 
       # --reporter=blob replaces the reporters in playwright.config.ts for
       # this run only. The blob goes to blob-report/ (git-ignored).

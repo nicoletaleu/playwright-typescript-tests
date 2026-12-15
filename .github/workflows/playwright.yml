@@ -35,10 +35,11 @@ jobs:
       - name: Type-check
         run: npm run typecheck
 
-      # Only Chromium, because it is the only project in playwright.config.ts.
+      # All three engines: Chromium runs the whole suite; Firefox, WebKit and the
+      # two phone profiles (which use them) run lesson 19 only.
       # --with-deps installs the Linux libraries the browser needs.
-      - name: Install the Chromium browser
-        run: npx playwright install --with-deps chromium
+      - name: Install the browsers
+        run: npx playwright install --with-deps chromium firefox webkit
 
       - name: Run the tests
         run: npx playwright test
