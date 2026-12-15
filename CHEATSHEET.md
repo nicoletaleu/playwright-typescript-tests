@@ -275,6 +275,23 @@ npx playwright test --reporter=list,./path/to/reporter.ts         # add a custom
 npx playwright show-report                            # open playwright-report/
 ```
 
+## Cross-browser (lesson 19)
+
+```ts
+projects: [
+  { name: 'firefox', use: { ...devices['Desktop Firefox'] }, testMatch: /19-cross-browser[\\/].*\.spec\.ts$/ },
+  { name: 'mobile-safari', use: { ...devices['iPhone 14'] } },     // webkit engine, small viewport, touch
+],
+test.skip(browserName === 'webkit', 'reason');       // browserName = the engine; isMobile / hasTouch from the profile
+await locator.tap();                                 // a touch (needs hasTouch)
+await page.setViewportSize({ width: 500, height: 800 });   // a breakpoint check on any browser
+```
+
+```bash
+npx playwright test --project=firefox                 # one browser
+npx playwright install --with-deps chromium firefox webkit   # CI
+```
+
 ## Assertions used so far
 
 ```ts

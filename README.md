@@ -42,7 +42,7 @@ one page is in [`CHEATSHEET.md`](CHEATSHEET.md).
 | 16 | [Page objects and fixtures](tests/16-page-objects/) | examples (from the Robot port) |
 | 17 | [API testing with Playwright](tests/17-api-testing/) | examples + exercises |
 | 18 | [CI and reports](tests/18-ci-reports/) | examples + exercises |
-| 19 | Cross-browser | planned |
+| 19 | [Cross-browser](tests/19-cross-browser/) | examples + exercises |
 
 ## Built with
 
