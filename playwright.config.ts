@@ -1,5 +1,8 @@
 import { defineConfig, devices } from '@playwright/test';
 
+// Matches both / and \ - the path is absolute and Windows uses backslashes.
+const CROSS_BROWSER = /19-cross-browser[\\/].*\.spec\.ts$/;
+
 /**
  * No `webServer` block, although Playwright offers one. It starts a single
  * server on a fixed port before the run; tests/fixtures.ts starts one per
@@ -26,5 +29,16 @@ export default defineConfig({
     trace: 'retain-on-failure',
     screenshot: 'only-on-failure',
   },
-  projects: [{ name: 'chromium', use: { ...devices['Desktop Chrome'] } }],
+  projects: [
+    // Chromium runs the whole suite. The others run only lesson 19's folder:
+    // the suite is browser-neutral already, and five browsers on 160+ tests
+    // would cost five times the CI minutes to learn almost nothing new.
+    { name: 'chromium', use: { ...devices['Desktop Chrome'] } },
+    { name: 'firefox', use: { ...devices['Desktop Firefox'] }, testMatch: CROSS_BROWSER },
+    { name: 'webkit', use: { ...devices['Desktop Safari'] }, testMatch: CROSS_BROWSER },
+    // Phone profiles: a small viewport, touch and a mobile user agent. They
+    // are emulation inside the desktop engine, not a real phone.
+    { name: 'mobile-chrome', use: { ...devices['Pixel 7'] }, testMatch: CROSS_BROWSER },
+    { name: 'mobile-safari', use: { ...devices['iPhone 14'] }, testMatch: CROSS_BROWSER },
+  ],
 });

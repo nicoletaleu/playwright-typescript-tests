@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <!-- Without this tag a phone draws the page 980px wide and shrinks it, and
+       the media query below never fires. Lesson 19. -->
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Responsive practice</title>
+  <style>
+    body { font-family: sans-serif; margin: 0; }
+    header { display: flex; align-items: center; gap: 1rem; padding: 0.5rem 1rem; background: #f4ece1; }
+    nav ul { display: flex; gap: 1rem; list-style: none; margin: 0; padding: 0; }
+    #menu-button { display: none; }
+    main { padding: 1rem; }
+
+    /* Narrow screens: the links fold into a menu opened by the button. */
+    @media (max-width: 600px) {
+      #menu-button { display: inline-block; }
+      nav.collapsible { display: none; }
+      nav.collapsible.open { display: block; }
+      nav ul { flex-direction: column; gap: 0.5rem; }
+    }
+  </style>
+</head>
+<body>
+<!--FLASH-->
+<header>
+  <strong>Shop</strong>
+  <button id="menu-button" type="button" aria-expanded="false" aria-controls="site-nav">Menu</button>
+  <nav id="site-nav" aria-label="Main" class="collapsible">
+    <ul>
+      <li><a href="/login">Sign in</a></li>
+      <li><a href="/tables">Orders</a></li>
+      <li><a href="/search">Search</a></li>
+    </ul>
+  </nav>
+</header>
+<main>
+  <h1>Responsive layout</h1>
+  <p>Wider than 600px the links sit in the header; narrower, they open from the Menu button.</p>
+</main>
+<script>
+  var button = document.getElementById('menu-button');
+  var nav = document.getElementById('site-nav');
+  button.addEventListener('click', function () {
+    var open = nav.classList.toggle('open');
+    button.setAttribute('aria-expanded', String(open));
+  });
+</script>
+</body>
+</html>
