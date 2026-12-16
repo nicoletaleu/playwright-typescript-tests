@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Accessibility practice - fixed</title>
+  <style>
+    body { font-family: sans-serif; margin: 1rem; }
+    .hint { color: #595959; }
+  </style>
+</head>
+<body>
+  <!-- a11y-bad.html with each fault fixed: alt text, a visible label, a button
+       with a name, and a contrast ratio above 4.5:1. Lesson 20. -->
+  <main>
+    <h1>Newsletter</h1>
+    <img alt="A paper envelope" src="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==">
+    <p class="hint">We send one email a month.</p>
+    <form>
+      <label for="email">Your email</label>
+      <input id="email" type="text">
+      <button id="subscribe">Subscribe</button>
+    </form>
+  </main>
+</body>
+</html>

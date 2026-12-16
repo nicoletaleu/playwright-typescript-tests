@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Accessibility practice - broken</title>
+  <style>
+    body { font-family: sans-serif; margin: 1rem; }
+    /* Light grey on white: a contrast failure. Lesson 20. */
+    .hint { color: #aaaaaa; }
+  </style>
+</head>
+<body>
+  <!-- This page is broken on purpose: lesson 20 has the tests find the faults.
+       a11y-good.html is the same page with each one fixed. -->
+  <main>
+    <h1>Newsletter</h1>
+    <img src="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==">
+    <p class="hint">We send one email a month.</p>
+    <form>
+      <input id="email" type="text">
+      <button id="subscribe"></button>
+    </form>
+  </main>
+</body>
+</html>
