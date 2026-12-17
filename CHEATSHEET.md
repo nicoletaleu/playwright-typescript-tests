@@ -292,6 +292,18 @@ npx playwright test --project=firefox                 # one browser
 npx playwright install --with-deps chromium firefox webkit   # CI
 ```
 
+## Accessibility (lesson 20)
+
+```ts
+import AxeBuilder from '@axe-core/playwright';
+const results = await new AxeBuilder({ page }).analyze();
+expect(results.violations).toEqual([]);                         // ids: image-alt, label, button-name, color-contrast
+await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa']).include('form').disableRules(['region']).analyze();
+results.violations[0].nodes[0].target                            // CSS path of the failing element
+```
+
+Axe finds only what a machine can decide; also check Tab order with `page.keyboard.press('Tab')` + `toBeFocused()`.
+
 ## Assertions used so far
 
 ```ts
