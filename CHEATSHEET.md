@@ -304,6 +304,15 @@ results.violations[0].nodes[0].target                            // CSS path of 
 
 Axe finds only what a machine can decide; also check Tab order with `page.keyboard.press('Tab')` + `toBeFocused()`.
 
+## Network mocking (lesson 21)
+
+```ts
+await page.route('**/api/x?*', (r) => r.fulfill({ status: 200, json: { results: [] } }), { times: 1 });
+const res = await route.fetch(); await route.fulfill({ response: res, json: changed });
+await route.continue({ headers }); await route.abort('internetdisconnected'); await route.fallback();
+const sent = page.waitForRequest('**/api/x?*'); // before the action
+```
+
 ## Assertions used so far
 
 ```ts

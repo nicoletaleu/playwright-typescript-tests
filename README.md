@@ -44,6 +44,7 @@ one page is in [`CHEATSHEET.md`](CHEATSHEET.md).
 | 18 | [CI and reports](tests/18-ci-reports/) | examples + exercises |
 | 19 | [Cross-browser](tests/19-cross-browser/) | examples + exercises |
 | 20 | [Accessibility with axe-core](tests/20-accessibility/) | examples + exercises |
+| 21 | [Network mocking](tests/21-network-mocking/) | examples + exercises |
 
 ## Built with
 
