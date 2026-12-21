@@ -313,6 +313,14 @@ await route.continue({ headers }); await route.abort('internetdisconnected'); aw
 const sent = page.waitForRequest('**/api/x?*'); // before the action
 ```
 
+## Emulation (lesson 22)
+
+```ts
+test.use({ locale: 'de-DE', timezoneId: 'Europe/Berlin', geolocation: { latitude: 44.4, longitude: 26.1 }, permissions: ['geolocation'] });
+await context.setGeolocation({ latitude: 46.7, longitude: 23.6 }); await context.setOffline(true);
+await page.emulateMedia({ colorScheme: 'dark' });
+```
+
 ## Assertions used so far
 
 ```ts

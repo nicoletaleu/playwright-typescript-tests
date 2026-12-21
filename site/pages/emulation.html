@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Emulation practice</title>
+  <style>
+    body { font-family: sans-serif; background: #fffaf3; color: #222; }
+    @media (prefers-color-scheme: dark) { body { background: #222; color: #fffaf3; } }
+  </style>
+</head>
+<body>
+<!-- Lesson 22: a page that reads its surroundings - language, time zone,
+     position, network. -->
+<h1>Your environment</h1>
+<p>Price: <span id="price"></span></p>
+<p>Opened at: <span id="time"></span></p>
+<button id="locate">Find me</button>
+<p id="position" role="status"></p>
+<p id="network" role="alert"></p>
+<script>
+  document.getElementById('price').textContent =
+    new Intl.NumberFormat(navigator.language, { style: 'currency', currency: 'EUR' }).format(1234.5);
+  document.getElementById('time').textContent =
+    new Date('2026-01-15T12:00:00Z').toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' });
+  document.getElementById('locate').addEventListener('click', function () {
+    var out = document.getElementById('position');
+    navigator.geolocation.getCurrentPosition(
+      function (p) { out.textContent = p.coords.latitude.toFixed(4) + ', ' + p.coords.longitude.toFixed(4); },
+      function () { out.textContent = 'Location blocked'; });
+  });
+  var network = document.getElementById('network');
+  window.addEventListener('offline', function () { network.textContent = 'You are offline'; });
+  window.addEventListener('online', function () { network.textContent = ''; });
+</script>
+</body>
+</html>
