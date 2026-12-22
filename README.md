@@ -46,6 +46,7 @@ one page is in [`CHEATSHEET.md`](CHEATSHEET.md).
 | 20 | [Accessibility with axe-core](tests/20-accessibility/) | examples + exercises |
 | 21 | [Network mocking](tests/21-network-mocking/) | examples + exercises |
 | 22 | [Emulation](tests/22-emulation/) | examples + exercises |
+| 23 | [Custom matchers and ARIA snapshots](tests/23-matchers-aria/) | examples + exercises |
 
 ## Built with
 

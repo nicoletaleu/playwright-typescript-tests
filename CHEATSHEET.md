@@ -321,6 +321,14 @@ await context.setGeolocation({ latitude: 46.7, longitude: 23.6 }); await context
 await page.emulateMedia({ colorScheme: 'dark' });
 ```
 
+## Custom matchers and ARIA snapshots (lesson 23)
+
+```ts
+export const expect = base.extend({ toBeSorted(received: string[]) { return { pass, name: 'toBeSorted', message: () => '...' }; } });
+await expect(page.getByRole('main')).toMatchAriaSnapshot(`- heading "Newsletter" [level=1]`);
+await expect(locator).toHaveAccessibleName('Subscribe');
+```
+
 ## Assertions used so far
 
 ```ts
