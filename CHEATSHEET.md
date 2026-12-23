@@ -329,6 +329,15 @@ await expect(page.getByRole('main')).toMatchAriaSnapshot(`- heading "Newsletter"
 await expect(locator).toHaveAccessibleName('Subscribe');
 ```
 
+## Page events (lesson 24)
+
+```ts
+page.on('console', (m) => m.type() === 'error' && errors.push(m.text())); page.on('pageerror', (e) => ...);
+const d = page.waitForEvent('download'); await button.click(); await (await d).path();
+await page.addLocatorHandler(banner, async () => await close.click());
+await page.addInitScript(() => localStorage.setItem('theme', 'dark')); // before goto
+```
+
 ## Assertions used so far
 
 ```ts
