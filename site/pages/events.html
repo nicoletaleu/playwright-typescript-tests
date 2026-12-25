@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Page events practice</title>
+  <style>
+    #banner { position: fixed; inset: 0; background: rgba(60, 40, 20, 0.85); color: #fff; display: grid; place-content: center; gap: 1rem; }
+    #banner[hidden] { display: none; }
+  </style>
+</head>
+<body>
+<!-- Lesson 24: things a page does that no locator shows. -->
+<h1>Page events</h1>
+<button id="log">Log an error</button>
+<button id="crash">Throw</button>
+<button id="export">Export CSV</button>
+<button id="offer">Show offer</button>
+<p id="saved" role="status"></p>
+<div id="banner" role="dialog" aria-label="Offer" hidden>
+  <p>Subscribe to our offers!</p>
+  <button id="close">No thanks</button>
+</div>
+<script>
+  var $ = function (id) { return document.getElementById(id); };
+  $('log').onclick = function () { console.error('Payment service unreachable'); };
+  $('crash').onclick = function () { null.total(); };
+  $('export').onclick = function () {
+    var a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob(['id,amount\n1,25\n'], { type: 'text/csv' }));
+    a.download = 'transactions.csv';
+    a.click();
+  };
+  $('offer').onclick = function () { $('banner').hidden = false; };
+  $('close').onclick = function () { $('banner').hidden = true; };
+  $('saved').textContent = 'Theme: ' + (localStorage.getItem('theme') || 'light');
+</script>
+</body>
+</html>
