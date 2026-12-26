@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Live prices practice</title>
+</head>
+<body>
+<!-- Lesson 25: a page fed by a WebSocket. The site has no WebSocket server on
+     purpose: a test plays the server with page.routeWebSocket. -->
+<h1>Live prices</h1>
+<p id="state" role="status">connecting</p>
+<p>Coffee: <span id="price">-</span></p>
+<button id="refresh" disabled>Refresh</button>
+<script>
+  var $ = function (id) { return document.getElementById(id); };
+  var socket = new WebSocket('ws://' + location.host + '/ws/prices');
+  socket.onopen = function () {
+    $('state').textContent = 'connected';
+    $('refresh').disabled = false;
+    socket.send(JSON.stringify({ subscribe: 'coffee' }));
+  };
+  socket.onmessage = function (event) { $('price').textContent = JSON.parse(event.data).price; };
+  socket.onclose = function () {
+    $('state').textContent = 'disconnected';
+    $('refresh').disabled = true;
+  };
+  $('refresh').onclick = function () { socket.send(JSON.stringify({ refresh: true })); };
+</script>
+</body>
+</html>
