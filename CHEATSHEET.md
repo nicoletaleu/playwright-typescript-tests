@@ -338,6 +338,13 @@ await page.addLocatorHandler(banner, async () => await close.click());
 await page.addInitScript(() => localStorage.setItem('theme', 'dark')); // before goto
 ```
 
+## WebSockets (lesson 25)
+
+```ts
+await page.routeWebSocket('**/ws/prices', (ws) => { ws.onMessage((m) => ws.send('...')); }); // before goto
+ws.send(data); ws.close(); ws.connectToServer();
+```
+
 ## Assertions used so far
 
 ```ts

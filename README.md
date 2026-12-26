@@ -48,6 +48,7 @@ one page is in [`CHEATSHEET.md`](CHEATSHEET.md).
 | 22 | [Emulation](tests/22-emulation/) | examples + exercises |
 | 23 | [Custom matchers and ARIA snapshots](tests/23-matchers-aria/) | examples + exercises |
 | 24 | [Page events](tests/24-page-events/) | examples + exercises |
+| 25 | [WebSockets](tests/25-websockets/) | examples + exercises |
 
 ## Built with
 
