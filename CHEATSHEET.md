@@ -345,6 +345,13 @@ await page.routeWebSocket('**/ws/prices', (ws) => { ws.onMessage((m) => ws.send(
 ws.send(data); ws.close(); ws.connectToServer();
 ```
 
+## Fixture options (lesson 26)
+
+```ts
+account: [{ username: 'u', password: 'p' }, { option: true }],   // test.use({ account }) overrides
+pageErrors: [async ({ page }, use) => { /* setup */ await use(errors); /* teardown */ }, { auto: true }],
+```
+
 ## Assertions used so far
 
 ```ts

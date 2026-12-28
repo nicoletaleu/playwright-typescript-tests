@@ -49,6 +49,7 @@ one page is in [`CHEATSHEET.md`](CHEATSHEET.md).
 | 23 | [Custom matchers and ARIA snapshots](tests/23-matchers-aria/) | examples + exercises |
 | 24 | [Page events](tests/24-page-events/) | examples + exercises |
 | 25 | [WebSockets](tests/25-websockets/) | examples + exercises |
+| 26 | [Fixture options and automatic fixtures](tests/26-fixture-options/) | examples + exercises |
 
 ## Built with
 
