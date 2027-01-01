@@ -5,12 +5,13 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '../../fixtures/site';
 
-test.fixme('exercise 1: read a violation', async ({ page }) => {
+test('exercise 1: read a violation', async ({ page }) => {
   // Scan /a11y-bad and console.log(JSON.stringify(results.violations[0], null, 2)).
   // Write in this comment what id, impact, helpUrl and nodes[0].html tell you,
   // and which of them you would paste into a bug report.
-  void page;
-  void AxeBuilder;
+  await page.goto('/a11y-bad');
+  const results = await new AxeBuilder({ page }).analyze();
+  console.log(JSON.stringify(results.violations[0], null, 2));
 });
 
 test.fixme('exercise 2: fix one fault', async ({ page }) => {
